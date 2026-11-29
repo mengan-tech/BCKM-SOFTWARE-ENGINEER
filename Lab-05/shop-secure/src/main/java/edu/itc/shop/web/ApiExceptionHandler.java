@@ -18,6 +18,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.net.URI;
 
@@ -51,6 +54,14 @@ public class ApiExceptionHandler {
         problem.setInstance(URI.create(request.getRequest().getRequestURI()));
         return problem;
     }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ProblemDetail handleAuth(AuthenticationException ex, HttpServletRequest req) {
+    ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Bad credentials");
+    pd.setTitle("Unauthorized");
+    pd.setInstance(URI.create(req.getRequestURI()));
+    return pd;
+}
 
     private static String formatFieldError(FieldError error) {
         return error.getDefaultMessage();

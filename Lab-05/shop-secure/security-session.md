@@ -56,8 +56,7 @@ ID  USERNAME  PASSWORD_HASH                                                     
 ```
 
 ## Security session (task-3)
-
-Orders are owned by the authenticated customer and protected with `@PreAuthorize` / `@PostAuthorize` method security rules:
+\Orders are owned by the authenticated customer and protected with `@PreAuthorize` / `@PostAuthorize` method security rules:
 
 ```text
 $ curl -i -u alice:Alice-pass-123 -X POST localhost:8080/api/orders -H 'Content-Type: application/json' -d '{"productId":2,"quantity":1}'
@@ -77,4 +76,40 @@ $ curl -i -u admin:Admin-pass-123 localhost:8080/api/orders/1
 HTTP/1.1 200
 Content-Type: application/json
 
-{"id":1,"customer":"alice","productId":2,"quantity":1,"status":"NEW"}
+{"id":1,"customer":"alice","productId":2,"quantity":1,"status":"NEW"} .
+
+## Task 4 — JWT Login & Stateless API
+
+$ curl -i -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","password":"wrong-password"}'
+HTTP/1.1 401 
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+
+$ curl -i -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","password":"Dev-Customer-Password-9"}'
+HTTP/1.1 200 
+X-Content-Type-Options: nosniff
+
+$ TOKEN=$(curl -s -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"alice","password":"Dev-Customer-Password-9"}' \
+  | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+echo "$TOKEN"
+eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJzaG9wLWFwaSIsInN1YiI6ImFsaWNlIiwiZXhwIjoxNzk1OTMyNDg5LCJpYXQiOjE3OTU5MzE1ODksImp0aSI6IjFhMDhmODc3LWEyNzctNGIxMy1iYmRkLTEwYmZjN2ViN2JkYyIsInJvbGVzIjpbIlJPTEVfQ1VTVE9NRVIiLCJGQUNUT1JfUEFTU1dPUkQiXX0.TBjB_R9lGN_us9FZbpK8wdtJRezWb6ri-3_z96fGRL8
+
+$ curl -i http://localhost:8080/api/orders \
+  -H "Authorization: Bearer $TOKEN"
+HTTP/1.1 200 
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+
+$ curl -i http://localhost:8080/api/orders \
+  -H "Authorization: Bearer not.a.jwt"
+HTTP/1.1 401 
+WWW-Authenticate: Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Malformed token"
+X-Content-Type-Options: nosniff
+X-XSS-Protection: 0
+

@@ -2,7 +2,6 @@ package edu.itc.shop;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -10,18 +9,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.jayway.jsonpath.JsonPath;
 import edu.itc.shop.domain.UserAccount;
 import edu.itc.shop.repository.UserAccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@TestPropertySource(properties = "JWT_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef")
 class ShopSecureApplicationTests {
 
 	@Autowired
@@ -55,7 +57,18 @@ class ShopSecureApplicationTests {
 		org.junit.jupiter.api.Assertions.assertTrue(passwordHash.startsWith("{bcrypt}$2a$10$"));
 		org.junit.jupiter.api.Assertions.assertFalse(bob.toString().contains(passwordHash));
 
-		mockMvc.perform(get("/api/me").with(httpBasic("bob", "Correct-Horse-9")))
+		String loginResponse = mockMvc.perform(post("/api/auth/login")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"username":"bob","password":"Correct-Horse-9"}
+								"""))
+				.andExpect(status().isOk())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+		String token = JsonPath.read(loginResponse, "$.token");
+
+		mockMvc.perform(get("/api/me").header("Authorization", "Bearer " + token))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.name").value("bob"))
 				.andExpect(jsonPath("$.roles[0]").value("ROLE_CUSTOMER"));
