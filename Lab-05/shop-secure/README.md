@@ -1,5 +1,43 @@
 # Shop Secure
 
+## To run lab-05
+
+The app needs three environment variables (see `.env.example`). It refuses to start without them.
+
+### PowerShell
+
+```powershell
+cd Lab-05\shop-secure
+$env:JWT_SECRET = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
+$env:SHOP_SEED_ADMIN_PASSWORD = "Admin-pass-123"
+$env:SHOP_SEED_CUSTOMER_PASSWORD = "Alice-pass-123"
+.\mvnw.cmd spring-boot:run
+```
+
+### Git Bash
+
+```bash
+cd Lab-05/shop-secure
+export JWT_SECRET=$(openssl rand -base64 48)
+export SHOP_SEED_ADMIN_PASSWORD=Admin-pass-123
+export SHOP_SEED_CUSTOMER_PASSWORD=Alice-pass-123
+./mvnw spring-boot:run
+```
+
+Wait for `Started ShopSecureApplication`. The API runs at `http://localhost:8080`.
+
+Seeded users: `admin` / `Admin-pass-123` (ADMIN, CUSTOMER) and `alice` / `Alice-pass-123` (CUSTOMER).
+The H2 database is in memory, so every restart resets it.
+
+## To run the tests
+
+```powershell
+.\mvnw.cmd verify or .\mvnw -q verify
+```
+
+The tests use test-only values from `src/test/resources/config/application.yaml`, so they need no environment variables.
+
+
 ## Catalogue API
 
 The application seeds three products and JPA-backed accounts at startup. Set `shop.seed.admin-password` and `shop.seed.customer-password` to configure the seed passwords; development defaults are provided. `GET /api/products` and `GET /api/products/{id}` are public. Creating a product requires authentication, deleting one requires the `ADMIN` role, `POST /api/register` is public, and other `/api/**` routes require authentication.

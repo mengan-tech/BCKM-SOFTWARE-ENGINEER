@@ -1,9 +1,9 @@
 package edu.itc.shop.web;
 
-import edu.itc.shop.config.SecurityProps;
-import edu.itc.shop.web.dto.LoginRequest;
-import edu.itc.shop.web.dto.TokenResponse;
-import jakarta.validation.Valid;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -18,9 +18,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
+import edu.itc.shop.config.SecurityProps;
+import edu.itc.shop.web.dto.LoginRequest;
+import edu.itc.shop.web.dto.TokenResponse;
+import jakarta.validation.Valid;
 
 @RestController 
 @RequestMapping("/api/auth")
@@ -42,8 +43,10 @@ public class AuthController {
 
         Instant now = Instant.now();
         List<String> roles = auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .toList();
+            .map(GrantedAuthority::getAuthority)
+            .filter(authority -> authority.startsWith("ROLE_"))
+            .sorted()
+            .toList();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("shop-api")

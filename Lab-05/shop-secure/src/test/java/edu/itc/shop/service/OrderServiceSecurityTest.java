@@ -1,22 +1,25 @@
 package edu.itc.shop.service;
 
-import edu.itc.shop.domain.Order;
-import edu.itc.shop.repository.OrderRepository;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import edu.itc.shop.domain.Order;
+import edu.itc.shop.repository.OrderRepository;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 @SpringBootTest
+@TestPropertySource(properties = "JWT_SECRET=0123456789abcdef0123456789abcdef0123456789abcdef")
 class OrderServiceSecurityTest {
 
     @Autowired
@@ -42,6 +45,7 @@ class OrderServiceSecurityTest {
     void aliceCannotReadBobsHistory() {
         assertThatThrownBy(() -> orderService.history("bob"))
                 .isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(orderRepository);
     }
 
     @Test
@@ -61,11 +65,13 @@ class OrderServiceSecurityTest {
     void aliceCannotShipOrder() {
         assertThatThrownBy(() -> orderService.ship(1L))
                 .isInstanceOf(AccessDeniedException.class);
+        verifyNoInteractions(orderRepository);
     }
 
     @Test
     void unauthenticatedUserCannotCallSecuredMethod() {
         assertThatThrownBy(() -> orderService.history("alice"))
                 .isInstanceOf(AuthenticationCredentialsNotFoundException.class);
+        verifyNoInteractions(orderRepository);
     }
 }

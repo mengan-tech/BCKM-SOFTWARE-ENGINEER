@@ -19,6 +19,10 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtGra
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.security.authentication.AuthenticationEventPublisher;
+import org.springframework.security.authentication.DefaultAuthenticationEventPublisher;
+import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 
 @Configuration 
 public class JwtConfig {
@@ -51,10 +55,22 @@ public class JwtConfig {
         return conv;
     }
 
+        // turns login successes/failures into application events (logged by SecurityEventLogger)
     @Bean
-    AuthenticationManager authenticationManager(UserDetailsService uds, PasswordEncoder encoder) {
+    AuthenticationEventPublisher authenticationEventPublisher(ApplicationEventPublisher publisher) {
+        var events = new DefaultAuthenticationEventPublisher(publisher);
+        // rejected bearer tokens are not in the default exception mapping; publish them as failures too
+        events.setDefaultAuthenticationFailureEvent(AuthenticationFailureBadCredentialsEvent.class);
+        return events;
+    }
+
+    @Bean
+    AuthenticationManager authenticationManager(UserDetailsService uds, PasswordEncoder encoder,
+                                                AuthenticationEventPublisher events) {
         var provider = new DaoAuthenticationProvider(uds);
         provider.setPasswordEncoder(encoder);
-        return new ProviderManager(provider);
+        var manager = new ProviderManager(provider);
+        manager.setAuthenticationEventPublisher(events);   // a plain ProviderManager publishes nothing
+        return manager;
     }
 }

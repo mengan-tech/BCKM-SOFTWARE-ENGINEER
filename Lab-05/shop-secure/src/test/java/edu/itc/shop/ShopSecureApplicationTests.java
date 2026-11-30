@@ -2,16 +2,6 @@ package edu.itc.shop;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
-import com.jayway.jsonpath.JsonPath;
-import edu.itc.shop.domain.UserAccount;
-import edu.itc.shop.repository.UserAccountRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -20,6 +10,17 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.jayway.jsonpath.JsonPath;
+
+import edu.itc.shop.domain.UserAccount;
+import edu.itc.shop.repository.UserAccountRepository;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -104,9 +105,9 @@ class ShopSecureApplicationTests {
 	}
 
 	@Test
-	void allowsH2ConsolePathThroughSecurityChain() throws Exception {
+	void unmappedPathsAreDeniedAndFramingIsBlocked() throws Exception {
 		mockMvc.perform(get("/h2-console"))
-				.andExpect(status().isNotFound())
-				.andExpect(header().string("X-Frame-Options", "SAMEORIGIN"));
+				.andExpect(status().isUnauthorized())
+				.andExpect(header().string("X-Frame-Options", "DENY"));
 	}
 }

@@ -11,9 +11,18 @@ spring:
 
   h2:
     console:
-      enabled: true
+      enabled: false
 
 shop:
   security:
     jwt-secret: ${JWT_SECRET}
     access-token-ttl: 15m
+  # no defaults: the app refuses to start unless these come from the environment (see .env.example)
+  seed:
+    admin-password: ${SHOP_SEED_ADMIN_PASSWORD}
+    customer-password: ${SHOP_SEED_CUSTOMER_PASSWORD}
+
+logging:
+  pattern:
+  # rid = request id put in the MDC by RequestIdFilter
+    console: "%d{HH:mm:ss.SSS} %-5level rid=%X{rid:-none} %logger{20} : %msg%n"

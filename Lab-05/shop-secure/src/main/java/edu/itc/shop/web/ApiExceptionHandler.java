@@ -1,28 +1,25 @@
 package edu.itc.shop.web;
 
-import edu.itc.shop.service.ProductNotFoundException;
-import edu.itc.shop.service.UsernameTakenException;
 import java.net.URI;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
-import org.springframework.security.access.AccessDeniedException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 
-import java.net.URI;
+import edu.itc.shop.service.OrderNotFoundException;
+import edu.itc.shop.service.ProductNotFoundException;
+import edu.itc.shop.service.UsernameTakenException;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -47,6 +44,20 @@ public class ApiExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(OrderNotFoundException.class)
+    ProblemDetail handleOrderNotFound(OrderNotFoundException exception, ServletWebRequest request) {
+        ProblemDetail problem = problem(HttpStatus.NOT_FOUND, "Not Found", exception.getMessage());
+        problem.setInstance(URI.create(request.getRequest().getRequestURI()));
+        return problem;
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    ProblemDetail handleUnreadable(HttpMessageNotReadableException exception, ServletWebRequest request) {
+        ProblemDetail problem = problem(HttpStatus.BAD_REQUEST, "Bad Request", "Malformed or incomplete JSON body");
+        problem.setInstance(URI.create(request.getRequest().getRequestURI()));
+        return problem;
+    }
+
     @ExceptionHandler(UsernameTakenException.class)
     ProblemDetail handleUsernameTaken(
             UsernameTakenException exception, ServletWebRequest request) {
@@ -57,11 +68,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(AuthenticationException.class)
     public ProblemDetail handleAuth(AuthenticationException ex, HttpServletRequest req) {
-    ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Bad credentials");
-    pd.setTitle("Unauthorized");
-    pd.setInstance(URI.create(req.getRequestURI()));
-    return pd;
-}
+        ProblemDetail pd = problem(HttpStatus.UNAUTHORIZED, "Unauthorized", "Bad credentials");
+        pd.setInstance(URI.create(req.getRequestURI()));
+        return pd;
+    }
+
 
     private static String formatFieldError(FieldError error) {
         return error.getDefaultMessage();
@@ -85,8 +96,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(AccessDeniedException.class)
     public ProblemDetail handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
-        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Access denied");
-        pd.setTitle("Forbidden");
+        ProblemDetail pd = problem(HttpStatus.FORBIDDEN, "Forbidden", "Access denied");
         pd.setInstance(URI.create(request.getRequestURI()));
         return pd;
     }

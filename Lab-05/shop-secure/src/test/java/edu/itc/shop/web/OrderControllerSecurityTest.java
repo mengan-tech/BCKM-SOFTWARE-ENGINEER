@@ -1,5 +1,5 @@
 package edu.itc.shop.web;
-
+import edu.itc.shop.config.CorsConfig;
 import edu.itc.shop.config.SecurityConfig;
 import edu.itc.shop.service.OrderService;
 import org.junit.jupiter.api.Test;
@@ -23,8 +23,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+
 @WebMvcTest(OrderController.class)
-@Import(SecurityConfig.class)
+@Import({SecurityConfig.class, CorsConfig.class})
 class OrderControllerSecurityTest {
 
     @Autowired
