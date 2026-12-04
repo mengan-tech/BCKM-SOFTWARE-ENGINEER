@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Reviews - ' + ${product.name}">Reviews</title>
+</head>
+<body>
+<h1 th:text="${product.name}">Product</h1>
+
+<p th:if="${#lists.isEmpty(reviews)}">No reviews yet.</p>
+
+<article th:each="review : ${reviews}">
+    <h2><span th:text="${review.author}">author</span> - <span th:text="${review.stars} + '/5'">5/5</span></h2>
+    <!-- th:text HTML-escapes the value (< > " ' &), so stored markup is shown as text, never executed.
+         th:utext would insert it raw: that is the stored-XSS hole demonstrated on the throwaway branch. -->
+    <p th:text="${review.text}">review text</p>
+</article>
+</body>
+</html>

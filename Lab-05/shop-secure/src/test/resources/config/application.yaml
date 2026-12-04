@@ -1,0 +1,7 @@
+
+shop:
+  security:
+    jwt-secret: test-only-secret-0123456789abcdef0123456789abcdef
+  seed:
+    admin-password: Dev-Admin-Password-9
+    customer-password: Dev-Customer-Password-9
