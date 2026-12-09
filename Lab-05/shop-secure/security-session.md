@@ -163,7 +163,7 @@ Invalid CORS request
 ### Security headers
 
 ```text
-$ curl -I localhost:8080/api/products | grep -iE 'x-frame|strict-transport|content-security|referrer|x-content'
+$ curl.exe -I localhost:8080/api/products
 
 X-Content-Type-Options: nosniff
 Strict-Transport-Security: max-age=31536000 ; includeSubDomains
@@ -173,49 +173,28 @@ Referrer-Policy: strict-origin-when-cross-origin
 ```
 
 ### Stored XSS in product reviews
++ for A:
 
-Alice:
+- Open http://localhost:8080/api/products
+- open confole by F12
+- the helper:
+      async function api(method, path, body, token) {
+        const headers = {};
+        if (body) headers['Content-Type'] = 'application/json';
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+        const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+        const text = await res.text();
+        console.log(`${method} ${path} → ${res.status}`, text);
+        return text ? JSON.parse(text) : null;
+    }
+- login and post the review:
+        const alice = (await api('POST','/api/auth/login',{username:'alice',password:'Alice-pass-123'})).token;
+        await api('POST','/api/reviews',{productId:2, stars:1, text:`<img src=x onerror="document.title='pwned'">`}, alice);
+- need login to post for security:
+        await api('POST','/api/reviews',{productId:2, stars:1, text:'hello'});
 
-```text
-$ curl -i -X POST localhost:8080/api/reviews -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' --data-binary @xss.json
++ for B:
+- curl.exe -i localhost:8080/api/products/2/reviews -> 200
 
-# xss.json: {"productId":2,"stars":1,"text":"<img src=x onerror=\"document.title='pwned'\">"}
-HTTP/1.1 201
-Location: /api/products/2/reviews
-Content-Type: application/json
-
-{"id":1,"author":"alice","stars":1,"text":"<img src=x onerror=\"document.title='pwned'\">"}
-```
-
-(a) JSON API: the payload comes back as a JSON string. Jackson escapes the quotes, and with
-`Content-Type: application/json` plus `nosniff` the browser treats it as data, never as HTML:
-
-```text
-$ curl -i localhost:8080/api/products/2/reviews
-
-
-HTTP/1.1 200
-X-Content-Type-Options: nosniff
-Content-Type: application/json
-
-[{"id":1,"author":"alice","stars":1,"text":"<img src=x onerror=\"document.title='pwned'\">"}]
-```
-
-(b) HTML page `http://localhost:8080/products/2/reviews.html` rendered with `th:text`: the review is shown
-as literal text. 
-
-
-### Secrets
-
-```text
-$ git grep -n -i -E "password|secret" -- '*.yml' '*.yaml' '*.properties' '*.java'
-src/main/resources/application.yaml:18:    jwt-secret: ${JWT_SECRET}
-src/main/resources/application.yaml:22:    admin-password: ${SHOP_SEED_ADMIN_PASSWORD}
-src/main/resources/application.yaml:23:    customer-password: ${SHOP_SEED_CUSTOMER_PASSWORD}
-src/test/resources/config/application.yaml:4:    jwt-secret: test-only-secret-0123456789abcdef0123456789abcdef
-src/test/resources/config/application.yaml:6:    admin-password: Dev-Admin-Password-9
-src/test/resources/config/application.yaml:7:    customer-password: Dev-Customer-Password-9
-...
-```
-
-
++ for C:
+- open html page in browser: http://localhost:8080/products/2/reviews.html
