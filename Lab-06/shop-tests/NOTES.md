@@ -13,17 +13,22 @@ Do not fix them yet: write down the class, what you expected and what happened. 
 Paste the `UnnecessaryStubbingException` message here, then say how you fixed the test.
 
 ```text
-
+ [ERROR]   ProductServiceTest.getReturnsExistingProduct » UnnecessaryStubbing
+Unnecessary stubbings detected.
+Clean & maintainable test code requires zero unnecessary code.
+Following stubbings are unnecessary (click to navigate to relevant line of code):
+  1. -> at edu.itc.shop.service.ProductServiceTest.getReturnsExistingProduct(ProductServiceTest.java:90)
+Please remove unnecessary stubbings or use 'lenient' strictness. More info: javadoc for UnnecessaryStubbingException class.
 ```
 
 ## Task 4: how long do the tests take?
 
-| Test class | Kind | Time |
-|------------|------|------|
-| MoneyTest | unit | |
-| ProductControllerTest | web slice | |
-| ProductRepositoryTest | JPA slice | |
-| JwtFilterTest | web slice with security | |
+| Test class            | Kind                    | Time |
+| --------------------- | ----------------------- | ---- |
+| MoneyTest             | unit                    |      |
+| ProductControllerTest | web slice               |      |
+| ProductRepositoryTest | JPA slice               |      |
+| JwtFilterTest         | web slice with security |      |
 
 ## Task 5: coverage
 
