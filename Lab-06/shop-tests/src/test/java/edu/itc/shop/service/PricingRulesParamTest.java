@@ -26,7 +26,7 @@ class PricingRulesParamTest {
     private static final TaxTable TAXES = TaxTable.load("eu-2026");
     private final PricingService pricing = new PricingService(TAXES);
 
-    @ParameterizedTest(name = "[{index}] {0} → {1} %")
+    @ParameterizedTest(name = "[{index}] {0} → {1} %", quoteTextArguments = false)
     @CsvSource({
             "DE, 19",
             "FR, 20",
