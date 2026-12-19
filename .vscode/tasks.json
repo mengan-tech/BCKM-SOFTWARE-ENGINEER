@@ -1,0 +1,27 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Verify shop-tests setup",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"java -version & mvn -v & git --version & docker version & cd /d Lab-06\\shop-tests & .\\mvnw.cmd -q verify"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect shop test changes",
+			"type": "shell",
+			"command": "cmd.exe",
+			"args": [
+				"/c",
+				"git -C Lab-06\\shop-tests status --short & git -C Lab-06\\shop-tests diff --stat"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+	]
+}
