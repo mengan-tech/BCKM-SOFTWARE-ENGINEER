@@ -1,0 +1,23 @@
+@startuml context
+left to right direction
+
+actor "Member\n(Student, Staff)" as Member
+actor "Librarian" as Librarian
+actor "Visitor" as Visitor
+
+rectangle "Campus Library System" as System
+
+rectangle "University IdP" as IdP <<actor>>
+rectangle "CampusPay" as CampusPay <<actor>>
+rectangle "Mail relay" as MailRelay <<actor>>
+
+Member -- System
+Librarian -- System
+Visitor -- System
+
+System -- IdP
+System -- CampusPay
+System -- MailRelay
+
+caption outside = actor · inside = our code
+@enduml
