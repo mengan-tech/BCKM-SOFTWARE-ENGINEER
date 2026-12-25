@@ -12,8 +12,6 @@ actor Visitor
 Student --|> Member
 Staff --|> Member
 
-Member -[hidden]down- Librarian
-Librarian -[hidden]down- Visitor
 
 rectangle "Campus Library System" {
   usecase "UC-01\nBorrow book" as UC01
@@ -41,9 +39,6 @@ actor "CampusPay" as CampusPay <<system>>
 actor "Mail relay" as MailRelay <<system>>
 actor "Time" as Time <<time>>
 
-IdP -[hidden]down- CampusPay
-CampusPay -[hidden]down- MailRelay
-MailRelay -[hidden]down- Time
 
 ' ---- primary associations ----
 Member -- UC01

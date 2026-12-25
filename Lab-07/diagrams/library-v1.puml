@@ -31,7 +31,6 @@ actor "Time" as Time <<time>>
 
 IdP -[hidden]down- CampusPay
 CampusPay -[hidden]down- MailRelay
-MailRelay -[hidden]down- Time
 
 Member -- UC01
 Member -- UC02

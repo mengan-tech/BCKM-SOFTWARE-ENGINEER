@@ -12,10 +12,10 @@ Success guar.: A loan record is created with a due date 28 days from today, the 
 Trigger      : Member presents a copy and the university card at a terminal or kiosk.
 
 Main success scenario
-  1. Member presents the university card
-  2. System authenticates the Member (UC-11 Authenticate, via University IdP)
-  3. Member presents the book copy to be borrowed.
-  4. System checks the Member's fine balance against R4 and verfies the copy is AVAILABLE and not reserved for another member ynder R3.
+  1. Member presents the university card and the book copy.
+  2. System authenticates the Member (UC-11 Authenticate, via University IdP).
+  3. System verifies that the outstanding fine is not above 10.00 (R4).
+  4. System verifies that the copy is AVAILABLE and not reserved for another member (R3).
   5. System creates the loan record with a due date 28 days from today.
   6. System updates the copy status to ON_LOAN.
   7. System confirms the loan and provides the due date to the Member.

@@ -17,17 +17,17 @@ Main success scenario
 3. Member presents the borrowed book copy.
 4. System locates the active loan record and verifies the return date against the due date.
 5. System closes the active loan and records the return timestamp.
-6. System updates the copy status to AVAILABLE (or ON_HOLD for 3 days if reserved under R3).
+6. System updates the copy status to AVAILABLE, ON_HOLD for 3 days if reserved (R3; System e-mails "reservation ready", R8), or DAMAGED if reported damaged.
 7. System confirms the return to the Member.
 
 Extensions
 3a. Copy is reported damaged:
-    1. System records the damage report and updates the copy status to DAMAGED instead of AVAILABLE.
+    1. System records the damage report.
     2. System notifies library staff for inspection.
-    3. Use case rejoins at step 5.
+    3. Use case rejoins at step 4.
 4a. Return is late (past due date, R4):
     1. System calculates the overdue fine at 0.50 per day (R4) and adds it to the Member's fine balance.
-    2. System informs the Member of the fine amount and offers UC-04 Pay fine.
+    2. System informs the Member of the fine, sends the "fine issued" e-mail (R8) and offers UC-04 Pay fine.
     3. Use case rejoins at step 5.
 
 Special requirements: Return confirmation must be recorded immediately so overdue calculations stop at the moment of return.
