@@ -34,3 +34,37 @@ The catalogue is discarded as a class because it represents the system's collect
 ## Task 1 — Domain model
 
 The analysis-level diagram is in [`diagrams/task1-domain.mmd`](diagrams/task1-domain.mmd), with its rendered export at [`diagrams/task1-domain.png`](diagrams/task1-domain.png). It contains twelve classes/value types/enumerations and intentionally has no associations; `Loan.returnedOn` is optional and is `null` while its copy is out.
+
+## Task 2 — Associations
+
+The diagram is in [`diagrams/task2-associations.mmd`](diagrams/task2-associations.mmd), with its rendered export at [`diagrams/task2-associations.png`](diagrams/task2-associations.png). It keeps the Task 1 classes and adds nine association lines. Every line has a multiplicity at both ends and a role label; the value objects (`Money`, `Isbn`, `Email`) stay in the compartments, and no association end is repeated as an attribute.
+
+### Justification table: Book/Copy and Member/Loan
+
+| Pair | Part exists alone? | Shared? | Who creates? | Delete cascades? | Decision |
+|---|---|---|---|---|---|
+| Book / Copy | No. A copy is a physical instance of one book record; without that book it has no title or ISBN to be shelved under. | No. A copy belongs to exactly one book and is never moved to another title. | Book creates its copies. UC-08 adds a book together with its copies. | Yes. Deleting or withdrawing the book withdraws every one of its copies. | Composition: `Book "1" *-- "1..*" Copy : copies`, diamond at Book. |
+| Member / Loan | No. A loan without a borrower has no meaning; every loan has exactly one member. | No. A loan belongs to one member. | The system creates the Loan when the librarian scans the member card and the copy barcode (UC-03). It is a circulation record, not a part owned by the member. | No. The library keeps loan history after a member leaves; privacy rules may require anonymising it instead of deleting it. | Plain association, navigable from both ends: `Member "1" --> "0..*" Loan : activeLoans` and `Loan "0..*" --> "1" Member : borrower`. No diamond. |
+
+How the decision diagram was applied. Book/Copy answers no to "Can the part exist without the whole?" and yes to "Created and deleted by the whole, never shared?", which lands on composition (filled diamond, `*--`). Member/Loan also answers no to the first question, but no to the second, because loan history survives the member. It then falls through to "Is it a whole-part grouping at all?", answered no, so the pair ends as a plain association with arrows and no diamond. Aggregation fits neither pair: it would need a part that can exist without the whole, and neither Copy nor Loan can.
+
+### All associations
+
+| Line | Multiplicity, read aloud | Role | Use case it comes from |
+|---|---|---|---|
+| `Book "1" *-- "1..*" Copy : copies` | One book has one or more copies; each copy belongs to exactly one book. | copies | UC-02 counts the available copies of a book; UC-08 adds copies under their book. |
+| `Member "1" --> "0..*" Loan : activeLoans` | A member has zero or more loans; each loan belongs to one member. | activeLoans | UC-03 checks the member's number of active loans against the loan limit. |
+| `Loan "0..*" --> "1" Member : borrower` | Each loan has exactly one borrower; a member has zero or more loans. | borrower | UC-04 closes the loan and fines its borrower; UC-07 sends overdue notices to the borrower. |
+| `Loan "0..*" --> "1" Copy : copy` | Each loan is for exactly one copy; a copy can appear in many loans over time. | copy | UC-03 marks the copy on loan; UC-04 marks it available or reserved when the loan closes. |
+| `Loan "0..*" --> "1" Librarian : issuedBy` | Each loan was issued by exactly one librarian; a librarian issues zero or more loans. | issuedBy | UC-03 records which librarian issued the loan. |
+| `Reservation "0..*" --> "1" Book : book` | A reservation is for exactly one book; a book can have many reservations. | book | UC-05 queues reservations per book. |
+| `Reservation "0..3" --> "1" Member : holder` | A member holds at most three reservations; each reservation has exactly one holder. | holder | UC-05, rule that a member may hold at most three reservations. |
+| `Fine "0..1" --> "1" Loan : loan` | A fine is for exactly one loan; a loan has at most one fine. | loan | UC-04 issues a fine when an overdue loan is returned. |
+| `Member "1" --> "0..*" Fine : openFines` | A member has zero or more fines; each fine belongs to exactly one member. | openFines | UC-03 refuses a borrow while the member has unpaid fines; UC-06 lets the member pay an open fine. |
+
+Notes on the choices:
+
+- Member/Loan is one association with both ends navigable. It is drawn as two directed lines so each direction keeps its own role name: UC-03 reads the member's `activeLoans`, and UC-04 reads the loan's `borrower` (the `member` field in the Task 4 mapping). This line is the "Loan reaches Member" half of the navigability rule in step 2.
+- Reservations are ordered per book. The note attached to Reservation, `{ordered} per Book: first come, first served`, marks the Book end as an ordered set (UC-05).
+- No end is stored twice. `Loan` has no `copy` or `member` attribute, `Reservation` has no `book` or `holder` attribute, and `Fine` has no `loan` attribute; those links are the lines above.
+- `Author` stayed `authors: List<String>` on Book in Task 1, so step 6 adds no Book–Author line. The Member/Fine pair, which the starter left as a `?` line, is the `openFines` line.
