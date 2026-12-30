@@ -68,3 +68,25 @@ Notes on the choices:
 - Reservations are ordered per book. The note attached to Reservation, `{ordered} per Book: first come, first served`, marks the Book end as an ordered set (UC-05).
 - No end is stored twice. `Loan` has no `copy` or `member` attribute, `Reservation` has no `book` or `holder` attribute, and `Fine` has no `loan` attribute; those links are the lines above.
 - `Author` stayed `authors: List<String>` on Book in Task 1, so step 6 adds no Book–Author line. The Member/Fine pair, which the starter left as a `?` line, is the `openFines` line.
+
+## Task 3 — Generalization, interfaces and abstract classes
+
+The diagram is in [`diagrams/task3-hierarchy.mmd`](diagrams/task3-hierarchy.mmd), with its rendered export at [`diagrams/task3-hierarchy.png`](diagrams/task3-hierarchy.png). It extends Task 2 by making `Member` abstract with `Student` and `Staff` subclasses, adding the abstract `FeePolicy` template-method hierarchy, and introducing the `NotificationChannel` and `PaymentGateway` interfaces along with their realizations and service associations.
+
+### Abstract class vs. interface rationale
+
+`Member` is an abstract class rather than an interface because `Student` and `Staff` share an *is-a* identity hierarchy along with common instance state (`name`, `email`, and `activeLoans`), a protected constructor to initialize that state, and concrete shared behaviour (`canBorrow()` and `activeLoans()`) that relies on the abstract borrowing rules (`maxLoans()` and `loanPeriodDays()`)—none of which an interface can hold. By contrast, `NotificationChannel` is an interface rather than an abstract class because it defines a pure capability contract (`supports` and `send`) with no shared state or constructor; unrelated delivery mechanisms such as `EmailChannel` and `SmsChannel` can implement it without being locked into a single inheritance hierarchy, allowing `NotificationService` to compose and swap multiple channels polymorphically.
+
+### Hierarchy and implementation summary
+
+| Type | Kind | Role / Rule |
+|---|---|---|
+| `Member` | abstract class | Holds shared state (`name`, `email`, `activeLoans`), concrete `canBorrow()`, and abstract `maxLoans()` / `loanPeriodDays()`. |
+| `Student` | subclass of `Member` | Adds `studentNo` and `programme`; `5` loans, `14` days. |
+| `Staff` | subclass of `Member` | Adds `department`; `10` loans, `30` days. |
+| `FeePolicy` | abstract class | Defines `final compute(loan, today)` template method calling abstract `#fee(daysLate)` and `#cap()`. |
+| `DailyFeePolicy` | subclass of `FeePolicy` | `0.50` per day late, capped at `20.00`. |
+| `FlatFeePolicy` | subclass of `FeePolicy` | `5.00` flat fee once overdue, no cap. |
+| `NotificationChannel` | interface | Contract for `supports(preference)` and `send(to, notification)`; realized by `EmailChannel` and `SmsChannel`. |
+| `PaymentGateway` | interface | Contract for `charge(amount, token)`; realized by `StripePaymentGateway`. |
+| `Money` | value-object (`<<record>>`) | Stores `BigDecimal amount` and `String currency` with `of`, `times`, `min`, `add`, and `isPositive`. |

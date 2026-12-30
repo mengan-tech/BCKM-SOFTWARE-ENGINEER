@@ -1,0 +1,164 @@
+classDiagram
+  direction LR
+  class Book {
+    -isbn: Isbn
+    -title: String
+    -authors: List~String~
+    -publishedYear: int
+  }
+  class Copy {
+    -barcode: String
+    -shelf: String
+    -status: CopyStatus
+    +markLost() void
+  }
+  class CopyStatus {
+    <<enumeration>>
+    AVAILABLE
+    ON_LOAN
+    RESERVED
+    LOST
+    WITHDRAWN
+  }
+  class Member {
+    <<abstract>>
+    -name: String
+    -email: Email
+    +maxLoans()* int
+    +loanPeriodDays()* int
+    +canBorrow() boolean
+  }
+  class Student {
+    -studentNo: String
+    -programme: String
+    +maxLoans() int
+    +loanPeriodDays() int
+  }
+  class Staff {
+    -department: String
+    +maxLoans() int
+    +loanPeriodDays() int
+  }
+  class Loan {
+    -borrowedOn: LocalDate
+    -dueOn: LocalDate
+    -returnedOn: LocalDate [0..1]
+    +isOverdue(today: LocalDate) boolean
+    +daysLate(today: LocalDate) long
+  }
+  class Reservation {
+    -createdOn: LocalDate
+    -status: ReservationStatus
+  }
+  class ReservationStatus {
+    <<enumeration>>
+    WAITING
+    NOTIFIED
+    CANCELLED
+    FULFILLED
+  }
+  class Fine {
+    -amount: Money
+    -issuedOn: LocalDate
+    -paid: boolean
+    +markPaid() void
+  }
+  class Librarian {
+    -employeeId: String
+    -name: String
+    -email: Email
+  }
+  class Money {
+    <<record>>
+    -amount: BigDecimal
+    -currency: String
+    +of(amount: String)$ Money
+    +times(factor: long) Money
+    +min(a: Money, b: Money)$ Money
+    +add(other: Money) Money
+    +isPositive() boolean
+  }
+  class Isbn {
+    <<record>>
+    -value: String
+  }
+  class Email {
+    <<record>>
+    -value: String
+  }
+  class ContactPreference {
+    <<enumeration>>
+    EMAIL
+    SMS
+  }
+  class Notification {
+    <<record>>
+    -subject: String
+    -message: String
+  }
+  class NotificationChannel {
+    <<interface>>
+    +send(to: Member, n: Notification) void
+    +supports(pref: ContactPreference) boolean
+  }
+  class EmailChannel {
+    +send(to: Member, n: Notification) void
+    +supports(pref: ContactPreference) boolean
+  }
+  class SmsChannel {
+    +send(to: Member, n: Notification) void
+    +supports(pref: ContactPreference) boolean
+  }
+  class NotificationService
+  class FeePolicy {
+    <<abstract>>
+    +compute(loan: Loan, today: LocalDate) Money
+    #fee(daysLate: long)* Money
+    #cap()* Money
+  }
+  class DailyFeePolicy {
+    #fee(daysLate: long) Money
+    #cap() Money
+  }
+  class FlatFeePolicy {
+    #fee(daysLate: long) Money
+    #cap() Money
+  }
+  class PaymentGateway {
+    <<interface>>
+    +charge(amount: Money, token: String) Receipt
+  }
+  class StripePaymentGateway {
+    +charge(amount: Money, token: String) Receipt
+  }
+  class Receipt {
+    <<record>>
+    -transactionId: String
+    -amount: Money
+  }
+  class FineService
+
+  %% Task 2 associations: every end has a multiplicity and every line a role label.
+  Book "1" *-- "1..*" Copy : copies
+  Loan "0..*" --> "1" Copy : copy
+  Loan "0..*" --> "1" Librarian : issuedBy
+  Member "1" --> "0..*" Loan : activeLoans
+  Loan "0..*" --> "1" Member : borrower
+  Reservation "0..*" --> "1" Book : book
+  Reservation "0..3" --> "1" Member : holder
+  Fine "0..1" --> "1" Loan : loan
+  Member "1" --> "0..*" Fine : openFines
+
+  %% Task 3 generalizations, interface realizations, and service associations.
+  Member <|-- Student
+  Member <|-- Staff
+  NotificationChannel <|.. EmailChannel
+  NotificationChannel <|.. SmsChannel
+  NotificationService "1" --> "1..*" NotificationChannel : channels
+  FeePolicy <|-- DailyFeePolicy
+  FeePolicy <|-- FlatFeePolicy
+  FineService "1" --> "1" FeePolicy : policy
+  PaymentGateway <|.. StripePaymentGateway
+  FineService "1" --> "1" PaymentGateway : gateway
+
+  note for Reservation "{ordered} per Book:<br/>first come, first served"
