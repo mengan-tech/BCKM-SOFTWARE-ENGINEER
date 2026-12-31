@@ -1,0 +1,71 @@
+classDiagram
+  direction TB
+
+  namespace web {
+    class LoanController
+    class MemberController
+    class BorrowRequest
+  }
+
+  namespace service {
+    class LoanService
+    class FineService
+    class NotificationService
+  }
+
+  namespace domain {
+    class Member
+    class Student
+    class Staff
+    class Book
+    class Copy
+    class Loan
+    class BorrowResult
+    class LoanRepository
+    class MemberRepository
+    class CopyRepository
+    class FeePolicy
+    class NotificationChannel
+    class PaymentGateway
+  }
+
+  namespace repository {
+    class JpaLoanRepository
+    class JpaMemberRepository
+    class JpaCopyRepository
+  }
+
+  namespace infrastructure {
+    class EmailChannel
+    class SmsChannel
+    class StripePaymentGateway
+  }
+
+  LoanController --> LoanService
+  MemberController --> MemberRepository
+  LoanController --> BorrowRequest
+
+  LoanService --> LoanRepository
+  LoanService --> MemberRepository
+  LoanService --> CopyRepository
+  LoanService --> BorrowResult
+  FineService --> FeePolicy
+  FineService --> PaymentGateway
+  NotificationService --> NotificationChannel
+
+  Student --|> Member
+  Staff --|> Member
+  Book "1" *-- "1..*" Copy : copies
+  Member "1" --> "0..*" Loan : activeLoans
+  Loan "*" --> "1" Copy : copy
+  Loan "*" --> "1" Member : member
+  LoanService ..> Member
+  LoanService ..> Copy
+
+  JpaLoanRepository ..|> LoanRepository
+  JpaMemberRepository ..|> MemberRepository
+  JpaCopyRepository ..|> CopyRepository
+
+  EmailChannel ..|> NotificationChannel
+  SmsChannel ..|> NotificationChannel
+  StripePaymentGateway ..|> PaymentGateway
